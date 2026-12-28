@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Oskel Playground</string>
+    <string name="app_subtitle">Playground</string>
+
+    <string name="editor_title">Code</string>
+    <string name="editor_placeholder">Write Oskel here…</string>
+
+    <string name="action_run">Run</string>
+    <string name="action_clear_output">Clear</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_new_session">New session</string>
+    <string name="action_samples">Samples</string>
+    <string name="action_about">About</string>
+    <string name="action_close">Close</string>
+
+    <string name="output_title">Output</string>
+    <string name="output_empty_title">Ready when you are</string>
+    <string name="output_empty_body">Write a program and press Run. The compiler and the VM run on this device — no server, no network.</string>
+
+    <string name="status_loading">Loading the engine…</string>
+    <string name="status_ready">Ready</string>
+    <string name="status_running">Running…</string>
+    <string name="status_failed">The engine could not load</string>
+    <string name="status_incomplete">The entry is still open — is a brace missing?</string>
+    <string name="status_exited">Session ended. Start a new one to continue.</string>
+    <string name="status_restarted">New session.</string>
+    <string name="status_slow">Still running. Stop restarts the session.</string>
+
+    <string name="note_engine">WebAssembly · offline</string>
+    <string name="samples_hint">Tap a sample to load it into the editor</string>
+
+    <string name="about_title">About Oskel</string>
+    <string name="about_body">Oskel is a small language with a register VM, an ahead-of-time backend and a standard library. This app carries the compiler and the VM compiled to WebAssembly: the page you do not see is the engine, and the editor above is the terminal it drives.\n\nEverything runs on the device. The app has no permissions and no network access, and the standard library travels inside the APK.\n\nWhat the browser sandbox cannot do, this build cannot do either: no threads, no C bindings, no file system.</string>
+    <string name="about_version">App version %1$s</string>
+    <string name="about_engine_link">Engine source</string>
+</resources>

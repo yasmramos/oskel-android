@@ -1,0 +1,40 @@
+name: engine-wasm
+
+# Rebuilds the WebAssembly REPL from the engine and leaves it as an artifact.
+# The app ships the output committed under app/src/main/assets/www/repl, so this
+# workflow is how that copy is refreshed: run it, download the artifact, commit
+# the three files and bump engine-commit.txt in the same change.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Engine commit to build (empty = engine-commit.txt)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 7.0.5
+
+      - name: Build the web REPL
+        env:
+          ENGINE_COMMIT: ${{ inputs.commit }}
+        run: tools/build_web_repl.sh
+
+      - name: Show what changed
+        run: git --no-pager diff --stat -- app/src/main/assets/www/repl
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oskel_repl-wasm
+          path: app/src/main/assets/www/repl/
+          if-no-files-found: error

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Oskel Playground</string>
+    <string name="app_subtitle">Playground</string>
+
+    <string name="editor_title">Código</string>
+    <string name="editor_placeholder">Escribe Oskel aquí…</string>
+
+    <string name="action_run">Ejecutar</string>
+    <string name="action_clear_output">Limpiar</string>
+    <string name="action_stop">Detener</string>
+    <string name="action_new_session">Nueva sesión</string>
+    <string name="action_samples">Ejemplos</string>
+    <string name="action_about">Acerca de</string>
+    <string name="action_close">Cerrar</string>
+
+    <string name="output_title">Salida</string>
+    <string name="output_empty_title">Listo cuando quieras</string>
+    <string name="output_empty_body">Escribe un programa y pulsa Ejecutar. El compilador y la VM corren en este dispositivo: sin servidor y sin red.</string>
+
+    <string name="status_loading">Cargando el motor…</string>
+    <string name="status_ready">Listo</string>
+    <string name="status_running">Ejecutando…</string>
+    <string name="status_failed">El motor no pudo cargar</string>
+    <string name="status_incomplete">La entrada quedó abierta: ¿falta cerrar una llave?</string>
+    <string name="status_exited">La sesión terminó. Inicia una nueva para continuar.</string>
+    <string name="status_restarted">Sesión nueva.</string>
+    <string name="status_slow">Sigue ejecutándose. Detener reinicia la sesión.</string>
+
+    <string name="note_engine">WebAssembly · sin conexión</string>
+    <string name="samples_hint">Toca un ejemplo para cargarlo en el editor</string>
+
+    <string name="about_title">Acerca de Oskel</string>
+    <string name="about_body">Oskel es un lenguaje pequeño con una VM de registros, un backend anticipado y una biblioteca estándar. Esta app lleva el compilador y la VM compilados a WebAssembly: la página que no ves es el motor, y el editor de arriba es la terminal que lo maneja.\n\nTodo corre en el dispositivo. La app no pide permisos ni usa la red, y la biblioteca estándar viaja dentro del APK.\n\nLo que la caja de arena del navegador no puede hacer, esta compilación tampoco: sin hilos, sin bindings de C y sin sistema de ficheros.</string>
+    <string name="about_version">Versión de la app %1$s</string>
+    <string name="about_engine_link">Código del motor</string>
+</resources>

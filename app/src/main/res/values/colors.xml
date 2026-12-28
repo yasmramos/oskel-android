@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="oskel_badge_top">#1D2B6B</color>
+    <color name="oskel_badge_bottom">#2F6FD8</color>
+    <color name="oskel_dot">#F5A623</color>
+    <color name="oskel_window">#0B1220</color>
+</resources>

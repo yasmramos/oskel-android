@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Compose draws every pixel; the XML theme only paints the window before
+      the first frame and the system bars, so the launch never flashes white.
+    -->
+    <style name="Theme.Oskel" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/oskel_window</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
