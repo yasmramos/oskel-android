@@ -1,0 +1,25 @@
+name: android sdk
+description: >
+  Installs the platform and build tools the project pins, through the SDK the
+  runner image already ships.
+
+runs:
+  using: composite
+  steps:
+    - name: Install the platform and build tools
+      shell: bash
+      run: |
+        set -eu
+        # `android-actions/setup-android@v3` is deliberately not used: it runs
+        # `sdkmanager tools`, and current command-line tools no longer publish
+        # a package named `tools`, so it fails before anything is built.
+        sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+        manager="$( { find "$sdk/cmdline-tools" -name sdkmanager -type f 2>/dev/null || true; } | sort | tail -1)"
+        if [ -z "$manager" ]; then
+          echo "no sdkmanager under $sdk" >&2
+          exit 1
+        fi
+        yes | "$manager" --licenses >/dev/null || true
+        "$manager" "platforms;android-35" "build-tools;35.0.0"
+        echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+        echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"

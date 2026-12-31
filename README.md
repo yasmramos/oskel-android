@@ -65,12 +65,44 @@ Requirements: JDK 17 or newer and the Android SDK with platform 35.
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-`./gradlew assembleRelease` produces an unsigned release APK. CI builds both on
-every pull request and uploads them as artifacts; there is no signing
-configuration in the repository, so a release is signed outside it.
+`./gradlew assembleRelease` produces a release APK. It is **unsigned** unless
+`OSKEL_KEYSTORE_FILE` names a keystore, in which case Gradle signs it with the
+key at that path (the other three variables are `OSKEL_KEYSTORE_PASSWORD`,
+`OSKEL_KEY_ALIAS` and `OSKEL_KEY_PASSWORD`). The version comes from
+`OSKEL_VERSION_NAME` and `OSKEL_VERSION_CODE`, so a tag is the only place a
+release version is written down.
 
 The engine assets are committed, so the build needs no Emscripten and no engine
 checkout.
+
+## Releases
+
+A `v*` tag publishes a GitHub Release: the `release` workflow builds both APKs,
+names them after the tag, writes `SHA256SUMS` and attaches them.
+
+```sh
+git tag -a v0.1.0 -m "0.1.0" && git push origin v0.1.0
+```
+
+Without the four `SIGNING_*` secrets the release APK is published as
+`...-unsigned.apk`, next to a debug APK that installs as-is. With them it is
+published signed and installable:
+
+| secret | contents |
+|---|---|
+| `SIGNING_KEYSTORE_BASE64` | `base64 -w0 release.jks` |
+| `SIGNING_KEYSTORE_PASSWORD` | the keystore password |
+| `SIGNING_KEY_ALIAS` | the key alias |
+| `SIGNING_KEY_PASSWORD` | the key password |
+
+Generate the key once and keep it out of the repository; a key that changes
+between releases makes every future update fail to install:
+
+```sh
+keytool -genkeypair -keystore release.jks -alias oskel -keyalg RSA -keysize 2048 \
+        -validity 10000 -dname "CN=Oskel Playground"
+base64 -w0 release.jks          # paste into SIGNING_KEYSTORE_BASE64
+```
 
 ## Refreshing the engine
 
