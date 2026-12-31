@@ -1,18 +1,22 @@
 name: release
 
-# A `v*` tag publishes a GitHub Release with the APKs; a manual run only
-# produces the artifacts, so the packaging path can be exercised without
-# creating a release.
+# A `v*` tag publishes a GitHub Release with the APKs. A manual run with a tag
+# name rebuilds that release's assets and notes in place, which is how the
+# notes are corrected without moving the tag.
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: An existing tag to rebuild the release for
+        required: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -22,6 +26,7 @@ jobs:
       # Referenced through `env` because a secret cannot appear in a step's
       # `if:` expression directly.
       SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
 
@@ -38,8 +43,8 @@ jobs:
         id: version
         run: |
           set -eu
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            name="${GITHUB_REF_NAME#v}"
+          if [ -n "${{ inputs.tag }}" ] || [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            name="${RELEASE_TAG#v}"
           else
             name="$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts | head -1)"
             name="${name:-0.0.0}-dev${GITHUB_RUN_NUMBER}"
@@ -79,8 +84,10 @@ jobs:
           mkdir -p dist
           if [ -f app/build/outputs/apk/release/app-release.apk ]; then
             cp app/build/outputs/apk/release/app-release.apk "dist/oskel-playground-${version}.apk"
+            echo "SIGNED=yes" >> "$GITHUB_ENV"
           else
             cp app/build/outputs/apk/release/app-release-unsigned.apk "dist/oskel-playground-${version}-unsigned.apk"
+            echo "SIGNED=no" >> "$GITHUB_ENV"
           fi
           cp app/build/outputs/apk/debug/app-debug.apk "dist/oskel-playground-${version}-debug.apk"
           ( cd dist && sha256sum ./*.apk > SHA256SUMS && cat SHA256SUMS )
@@ -92,10 +99,50 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+      - name: Compose the release body
+        if: github.ref_type == 'tag' || inputs.tag != ''
+        run: |
+          set -eu
+          version="${{ steps.version.outputs.name }}"
+          previous="$(git describe --tags --abbrev=0 'HEAD^' 2>/dev/null || true)"
+          if [ "${SIGNED}" = "yes" ]; then
+            signed="\`oskel-playground-${version}.apk\` is signed and installs as-is."
+          else
+            signed="\`oskel-playground-${version}-debug.apk\` installs as-is (debug-signed); \`oskel-playground-${version}-unsigned.apk\` is the release build and needs your own key."
+          fi
+          if [ -n "$previous" ]; then
+            changelog="**Changes since ${previous}:** https://github.com/${GITHUB_REPOSITORY}/compare/${previous}...${RELEASE_TAG}"
+          else
+            changelog="**First release.**"
+          fi
+          cat > "$RUNNER_TEMP/release-body.md" <<'MD'
+          Oskel on Android: the compiler and the VM compiled to WebAssembly, driven from a Jetpack Compose playground.
+
+          **Install.** @SIGNED@
+
+          ```sh
+          adb install -r oskel-playground-@VERSION@-debug.apk
+          ```
+
+          Check the downloads against `SHA256SUMS` (`sha256sum -c SHA256SUMS`).
+
+          Requires Android 8.0 (API 26) or newer. The app requests no network permission: the engine runs on the device.
+
+          **What runs.** Everything the browser REPL runs -- expressions, functions, classes, collections and the `std` modules. Not yet: threads, `extern "C"`, the file system and `oskel build`, which need the native engine (see the roadmap in the README).
+
+          @CHANGELOG@
+          MD
+          awk -v signed="$signed" -v version="$version" -v changelog="$changelog" \
+              '{ gsub(/@SIGNED@/, signed); gsub(/@VERSION@/, version); gsub(/@CHANGELOG@/, changelog); print }' \
+              "$RUNNER_TEMP/release-body.md" > "$RUNNER_TEMP/body.md"
+          mv "$RUNNER_TEMP/body.md" "$RUNNER_TEMP/release-body.md"
+          cat "$RUNNER_TEMP/release-body.md"
+
       - name: Publish the release
-        if: github.ref_type == 'tag'
+        if: github.ref_type == 'tag' || inputs.tag != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
           files: dist/*
-          generate_release_notes: true
+          body_path: ${{ runner.temp }}/release-body.md
           prerelease: ${{ contains(steps.version.outputs.name, '-') }}
