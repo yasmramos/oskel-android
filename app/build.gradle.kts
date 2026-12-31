@@ -4,6 +4,17 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// A tagged release passes its version in, so the tag is the only place the
+// version is written down; a local build keeps the defaults below.
+val releaseVersionName: String = System.getenv("OSKEL_VERSION_NAME") ?: "0.1.0"
+val releaseVersionCode: Int = System.getenv("OSKEL_VERSION_CODE")?.toIntOrNull() ?: 1
+
+// Signing is opt-in: a keystore path in the environment turns it on, and
+// nothing else does, so a clone without secrets still builds an unsigned
+// release instead of failing.
+val releaseKeystore: String? = System.getenv("OSKEL_KEYSTORE_FILE")
+val hasReleaseKey: Boolean = releaseKeystore != null && file(releaseKeystore).exists()
+
 android {
     namespace = "org.oskel.playground"
     compileSdk = 35
@@ -12,9 +23,20 @@ android {
         applicationId = "org.oskel.playground"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = releaseVersionCode
+        versionName = releaseVersionName
         resourceConfigurations += listOf("en", "es")
+    }
+
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(releaseKeystore!!)
+                storePassword = System.getenv("OSKEL_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("OSKEL_KEY_ALIAS")
+                keyPassword = System.getenv("OSKEL_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -24,6 +46,9 @@ android {
             // to gain from a few kilobytes of Kotlin.
             isMinifyEnabled = false
             isDebuggable = false
+            if (hasReleaseKey) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
