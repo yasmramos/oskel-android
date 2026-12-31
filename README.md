@@ -1,5 +1,7 @@
 # Oskel Playground for Android
 
+[![build](https://github.com/yasmramos/oskel-android/actions/workflows/build.yml/badge.svg)](https://github.com/yasmramos/oskel-android/actions/workflows/build.yml)
+
 Oskel running on a phone. The compiler and the VM are compiled to WebAssembly
 and shipped inside the APK, so the language runs on the device with no server,
 no network and no permissions.
